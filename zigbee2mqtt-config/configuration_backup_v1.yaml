@@ -1,0 +1,40 @@
+# =============================================================
+#  zigbee2mqtt-config/configuration.yaml
+#
+#  Configurazione principale di zigbee2mqtt.
+#  Modifica i valori contrassegnati con ⚠️ in base al tuo setup.
+# =============================================================
+
+# -----------------------------------------------------------
+# MQTT: punta al nostro broker Aedes interno
+# -----------------------------------------------------------
+mqtt:
+  server: mqtt://mqtt-broker:1883   # nome del servizio Docker
+
+# -----------------------------------------------------------
+# SERIALE: adattatore Zigbee USB
+# ⚠️  Cambia "port" con il device corretto del tuo sistema
+#     Esempi comuni: /dev/ttyUSB0, /dev/ttyACM0, /dev/serial/by-id/...
+# -----------------------------------------------------------
+serial:
+  port: /dev/ttyUSB0
+
+# -----------------------------------------------------------
+# FRONTEND: abilita l'interfaccia web di zigbee2mqtt
+# Accessibile su http://localhost:8080
+# -----------------------------------------------------------
+frontend:
+  enabled: true
+  port: 8080
+
+# -----------------------------------------------------------
+# PERMETTI il pairing di nuovi dispositivi all'avvio
+# Metti "false" dopo aver associato tutti i sensori
+# -----------------------------------------------------------
+permit_join: true
+
+# -----------------------------------------------------------
+# LOG: livello di dettaglio (info, debug, warn, error)
+# -----------------------------------------------------------
+advanced:
+  log_level: info

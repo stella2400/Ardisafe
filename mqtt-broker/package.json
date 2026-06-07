@@ -1,0 +1,14 @@
+{
+  "name": "mqtt-broker",
+  "version": "1.0.0",
+  "description": "Broker MQTT Aedes che intercetta i dati zigbee2mqtt e li salva su MongoDB",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "aedes": "^0.51.3",
+    "mongoose": "^8.3.0",
+    "net": "^1.0.2"
+  }
+}

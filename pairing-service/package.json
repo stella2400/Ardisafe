@@ -1,0 +1,13 @@
+{
+  "name": "pairing-service",
+  "version": "2.0.0",
+  "description": "ArdiSafe — Pairing Zigbee con assegnazione nome, tipo e struttura",
+  "main": "index.js",
+  "scripts": { "start": "node index.js" },
+  "dependencies": {
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.3.0",
+    "mqtt": "^5.5.0"
+  }
+}

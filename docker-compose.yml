@@ -1,0 +1,224 @@
+version: "3.9"
+
+# =============================================================
+#  ARDISAFE v2 — docker-compose.yml
+#
+#  Servizi:
+#    1. mongodb          → database principale
+#    2. mqtt-broker      → broker MQTT (Aedes) + salvataggio letture
+#    3. zigbee2mqtt      → bridge sensori Zigbee ↔ MQTT
+#    4. auth-service     → login, JWT, gestione utenti e ruoli  :3010
+#    5. building-service → edifici, piani, stanze, immagini     :3020
+#    6. api              → letture sensori + comandi attuatori  :3000
+#    7. pairing-service  → pairing device + assegnazione        :3001
+#    8. frontend         → dashboard ArdiSafe (nginx)           :8088
+# =============================================================
+
+services:
+
+  # -----------------------------------------------------------
+  # 1. MONGODB
+  # -----------------------------------------------------------
+  mongodb:
+    image: mongo:7
+    container_name: ardisafe-mongodb
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: ardisafe
+    volumes:
+      - mongo-data:/data/db
+      - ./mongo-init/init.js:/docker-entrypoint-initdb.d/init.js:ro
+    ports:
+      - "27017:27017"
+    networks:
+      - ardisafe-net
+
+  # -----------------------------------------------------------
+  # 2. MQTT BROKER (Aedes)
+  # -----------------------------------------------------------
+  mqtt-broker:
+    build: ./mqtt-broker
+    container_name: ardisafe-mqtt
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      MQTT_PORT: 1883
+      MONGO_URL: mongodb://admin:password@mongodb:27017/ardisafe?authSource=admin
+    ports:
+      - "1883:1883"
+    networks:
+      - ardisafe-net
+
+  # -----------------------------------------------------------
+  # 3. ZIGBEE2MQTT
+  #    ⚠️  Ricorda: wsl -d docker-desktop sh -c "modprobe cdc_acm"
+  #               usbipd attach --wsl --busid 1-1
+  # -----------------------------------------------------------
+  zigbee2mqtt:
+    image: koenkk/zigbee2mqtt:latest
+    container_name: ardisafe-z2m
+    restart: unless-stopped
+    depends_on:
+      - mqtt-broker
+    privileged: true
+    environment:
+      - TZ=Europe/Rome
+    volumes:
+      - ./zigbee2mqtt-config:/app/data
+    devices:
+      - /dev/ttyACM0:/dev/ttyACM0
+    ports:
+      - "8080:8080"
+    networks:
+      - ardisafe-net
+
+  # -----------------------------------------------------------
+  # 4. AUTH SERVICE
+  #    Gestisce login, JWT, utenti, ruoli
+  #    Admin unico creato al primo avvio
+  # -----------------------------------------------------------
+  auth-service:
+    build: ./auth-service
+    container_name: ardisafe-auth
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+    environment:
+      PORT: 3010
+      MONGO_URL: mongodb://admin:password@mongodb:27017/ardisafe?authSource=admin
+      JWT_SECRET: ardisafe_super_secret_key_2024
+      ADMIN_USERNAME: admin
+      ADMIN_PASSWORD: admin123
+      ADMIN_EMAIL: admin@ardisafe.local
+    ports:
+      - "3010:3010"
+    networks:
+      - ardisafe-net
+
+  # -----------------------------------------------------------
+  # 5. BUILDING SERVICE
+  #    Gestisce edifici, piani, stanze, upload immagini
+  # -----------------------------------------------------------
+  building-service:
+    build: ./building-service
+    container_name: ardisafe-buildings
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - auth-service
+    environment:
+      PORT: 3020
+      MONGO_URL: mongodb://admin:password@mongodb:27017/ardisafe?authSource=admin
+      JWT_SECRET: ardisafe_super_secret_key_2024
+      UPLOAD_DIR: /app/uploads
+    volumes:
+      - building-uploads:/app/uploads
+    ports:
+      - "3020:3020"
+    networks:
+      - ardisafe-net
+
+  # -----------------------------------------------------------
+  # 6. API (letture sensori + comandi attuatori)
+  # -----------------------------------------------------------
+  api:
+    build: ./api
+    container_name: ardisafe-api
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - mqtt-broker
+    environment:
+      PORT: 3000
+      MONGO_URL: mongodb://admin:password@mongodb:27017/ardisafe?authSource=admin
+      MQTT_URL: mqtt://mqtt-broker:1883
+      JWT_SECRET: ardisafe_super_secret_key_2024
+    ports:
+      - "3000:3000"
+    networks:
+      - ardisafe-net
+
+  # -----------------------------------------------------------
+  # 7. PAIRING SERVICE
+  # -----------------------------------------------------------
+  pairing-service:
+    build: ./pairing-service
+    container_name: ardisafe-pairing
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - mqtt-broker
+    environment:
+      PORT: 3001
+      MONGO_URL: mongodb://admin:password@mongodb:27017/ardisafe?authSource=admin
+      MQTT_URL: mqtt://mqtt-broker:1883
+      JWT_SECRET: ardisafe_super_secret_key_2024
+    ports:
+      - "3001:3001"
+    networks:
+      - ardisafe-net
+
+
+
+  # -----------------------------------------------------------
+  # 10. SCENE SERVICE
+  #     Automatismi: trigger sensore/orario → azione
+  # -----------------------------------------------------------
+  scene-service:
+    build: ./scene-service
+    container_name: ardisafe-scenes
+    restart: unless-stopped
+    depends_on:
+      - mongodb
+      - mqtt-broker
+    environment:
+      PORT: 3040
+      MONGO_URL: mongodb://admin:password@mongodb:27017/ardisafe?authSource=admin
+      MQTT_URL: mqtt://mqtt-broker:1883
+      JWT_SECRET: ardisafe_super_secret_key_2024
+    ports:
+      - "3040:3040"
+    networks:
+      - ardisafe-net
+
+  # -----------------------------------------------------------
+  # 9. NETWORK SERVICE
+  #    Monitoraggio rete: interfacce, traffico, latenza
+  # -----------------------------------------------------------
+  network-service:
+    build: ./network-service
+    container_name: ardisafe-network
+    restart: unless-stopped
+    environment:
+      PORT: 3030
+      JWT_SECRET: ardisafe_super_secret_key_2024
+    ports:
+      - "3030:3030"
+    networks:
+      - ardisafe-net
+
+  # -----------------------------------------------------------
+  # 8. FRONTEND (nginx statico)
+  # -----------------------------------------------------------
+  frontend:
+    image: nginx:alpine
+    container_name: ardisafe-frontend
+    restart: unless-stopped
+    volumes:
+      - ./frontend:/usr/share/nginx/html:ro
+    ports:
+      - "8088:80"
+    networks:
+      - ardisafe-net
+
+# =============================================================
+volumes:
+  mongo-data:
+  building-uploads:
+
+networks:
+  ardisafe-net:
+    driver: bridge

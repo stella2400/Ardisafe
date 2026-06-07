@@ -1,0 +1,64 @@
+{
+    "0xa4c13819799d80f5": {
+        "temperature": 20.3,
+        "humidity": 65.13,
+        "voltage": 2400,
+        "battery": 81,
+        "linkquality": 255
+    },
+    "0xa4c138222ea44805": {
+        "voltage": 2900,
+        "battery": 100,
+        "linkquality": 255,
+        "contact": true,
+        "tamper": false,
+        "battery_low": false
+    },
+    "0xe456acfffe79fcf4": {
+        "learned_ir_code": "BU4johE4AuAXAQGwBuAFA0AB4AMTQAFAD+APAcAbQAfgCwMDH584AkAXDx+fTiPmCDgC//9OI+YIOAI=",
+        "linkquality": 255
+    },
+    "0xa4c1381b07d0ba7b": {
+        "temperature": 19,
+        "humidity": 67,
+        "battery": 100,
+        "temperature_unit": "celsius",
+        "linkquality": 255
+    },
+    "0xa4c1389489e15166": {
+        "battery": 100,
+        "voltage": 3000,
+        "linkquality": 255
+    },
+    "0xa4c1384d90783944": {
+        "voltage": 3000,
+        "battery": 100,
+        "contact": false,
+        "tamper": false,
+        "battery_low": false
+    },
+    "0xa4c138bab12135f6": {
+        "occupancy": false,
+        "tamper": false,
+        "battery_low": false,
+        "entry_sensitivity": 70,
+        "entry_distance": 3.4,
+        "departure_delay": 25,
+        "entry_filter_time": 0.25,
+        "block_time": 5,
+        "illuminance": 0,
+        "debug_mode": "OFF",
+        "debug_distance": 0,
+        "debug_countdown": 0,
+        "scene_preset": "Custom",
+        "sensor": "on",
+        "cline": "",
+        "status_indication": "OFF",
+        "radar_sensitivity": 60,
+        "shield_range": 0.6,
+        "detection_range": 4.5,
+        "equipment_status": 1,
+        "target_distance": 0,
+        "distance_report_mode": "Occupancy detection"
+    }
+}

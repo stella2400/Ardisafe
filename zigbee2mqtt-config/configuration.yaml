@@ -1,0 +1,26 @@
+mqtt:
+  server: mqtt://mqtt-broker:1883
+serial:
+  port: /dev/ttyACM0
+  adapter: deconz
+frontend:
+  enabled: true
+  port: 8080
+advanced:
+  log_level: info
+version: 5
+devices:
+  "0xa4c13819799d80f5":
+    friendly_name: Temperature_ufficio
+  "0xa4c138222ea44805":
+    friendly_name: Sensore_Porta
+  "0xe456acfffe79fcf4":
+    friendly_name: IR_Ufficio
+  "0xa4c1381b07d0ba7b":
+    friendly_name: Temperatura_bagno
+  "0xa4c1389489e15166":
+    friendly_name: Smart_Button
+  "0xa4c1384d90783944":
+    friendly_name: Porta_Bagno
+  "0xa4c138bab12135f6":
+    friendly_name: Sensore_di_presenza_Umana
